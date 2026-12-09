@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strconv"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -25,17 +26,35 @@ func main() {
 		cache = cfg
 	}
 	dataDir := filepath.Join(cfg, "WordBar")
-	if len(os.Args) > 1 && os.Args[1] == "--uninstall" {
-		uninstall(dataDir)
-		return
+	updated := false
+	for i := 1; i < len(os.Args); i++ {
+		switch os.Args[i] {
+		case "--uninstall":
+			uninstall(dataDir)
+			return
+		case "--wait-pid":
+			if i+1 < len(os.Args) {
+				if pid, err := strconv.Atoi(os.Args[i+1]); err == nil {
+					waitForExit(pid)
+				}
+				i++
+			}
+		case "--updated":
+			updated = true
+		}
 	}
-	if selfInstall() {
+	var passArgs []string
+	if updated {
+		passArgs = append(passArgs, "--updated")
+	}
+	if selfInstall(passArgs...) {
 		return
 	}
 	app, err := NewApp(dataDir)
 	if err != nil {
 		log.Fatal(err)
 	}
+	app.justUpdated = updated
 
 	err = wails.Run(&options.App{
 		Title:            title,

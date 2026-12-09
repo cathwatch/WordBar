@@ -614,7 +614,11 @@ function settingsView() {
     <div class="row"><button data-act="openData">Папка з даними</button>
       <span class="tiny muted">words.json — можна бекапити чи перенести з Mac</span></div>
     <div class="sp"></div>
-    <div class="tiny faint">Переклад: Google Translate • Лейтнер: 1, 3, 7, 14, 30, 60 днів</div>`;
+    <div class="row tiny faint">
+      <span>WordBar ${esc(S.st.version || "")}${S.st.updateStatus ? ` · ${esc(S.st.updateStatus)}` : ""}</span>
+      <span class="sp"></span>
+      <button class="tiny" style="padding:2px 8px" data-act="checkUpdates">Перевірити оновлення</button>
+    </div>`;
 }
 
 const DEFAULT_HOTKEY = "Ctrl+Shift+E";
@@ -791,6 +795,7 @@ const actions = {
     render();
   },
   openData: () => api().OpenDataDir(),
+  checkUpdates: () => api().CheckUpdates(),
   recordHotkey: () => (S.hk.recording ? stopRecording() : startRecording()),
   resetHotkey: () => applyHotkey(2 | 4, "E".charCodeAt(0), DEFAULT_HOTKEY),
 };

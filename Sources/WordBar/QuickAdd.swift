@@ -140,6 +140,7 @@ final class QuickAddController: NSObject, NSWindowDelegate, ObservableObject {
     }
 
     var label: String { HotKeyFormat.label(keyCode: keyCode, modifiers: modifiers) }
+    var isOpen: Bool { panel != nil }
     var isDefault: Bool { keyCode == Self.defaultKeyCode && modifiers == Self.defaultModifiers }
 
     private func register(_ keyCode: Int, _ modifiers: Int) -> GlobalHotKey? {

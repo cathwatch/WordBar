@@ -26,5 +26,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor
     func applicationDidFinishLaunching(_ notification: Notification) {
         Self.quickAdd = QuickAddController(store: .shared)
+        Updater.shared.start()
     }
 }

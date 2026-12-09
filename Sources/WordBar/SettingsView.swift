@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
     @State private var accessibilityGranted = true
+    @ObservedObject private var updater = Updater.shared
 
     private let languages: [(String, String)] = [
         ("en", "Англійська"), ("uk", "Українська"), ("pl", "Польська"), ("de", "Німецька"),
@@ -74,8 +75,14 @@ struct SettingsView: View {
 
             Spacer(minLength: 0)
 
-            Text("Переклад: Google Translate • Лейтнер: 1, 3, 7, 14, 30, 60 днів")
-                .font(.caption2).foregroundStyle(.tertiary)
+            HStack {
+                Text("WordBar \(updater.version)" + (updater.status.isEmpty ? "" : " · \(updater.status)"))
+                    .lineLimit(2)
+                Spacer()
+                Button("Перевірити оновлення") { updater.check() }
+                    .controlSize(.small)
+            }
+            .font(.caption2).foregroundStyle(.tertiary)
         }
         .padding(14)
     }

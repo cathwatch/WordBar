@@ -47,6 +47,8 @@ type State struct {
 	Quick         bool        `json:"quick"`
 	LaunchAtLogin bool        `json:"launchAtLogin"`
 	HotkeyError   string      `json:"hotkeyError"`
+	Version       string      `json:"version"`
+	UpdateStatus  string      `json:"updateStatus"`
 }
 
 // quickAdd is the popup opened by the global hotkey; it remembers what to go back to
@@ -65,6 +67,9 @@ type App struct {
 	dir   string
 	win   *nativeWindow
 	tray  *tray
+	upd   *updater
+
+	justUpdated bool
 
 	mu              sync.Mutex
 	settings        Settings
@@ -121,6 +126,11 @@ func (a *App) domReady(ctx context.Context) {
 	a.tray = startTray(a)
 	a.hk = startHotkeys(a.onHotkey)
 	a.registerCurrentHotkey()
+	a.upd = newUpdater(a)
+	if a.justUpdated {
+		a.upd.status = "оновлено до " + version
+	}
+	a.upd.start()
 	a.changed()
 
 	a.mu.Lock()
@@ -212,6 +222,8 @@ func (a *App) State() State {
 		Quick:         quick,
 		LaunchAtLogin: launchAtLogin(),
 		HotkeyError:   hkErr,
+		Version:       version,
+		UpdateStatus:  a.updateStatus(),
 	}
 }
 
@@ -346,6 +358,21 @@ func (a *App) deactivated() {
 }
 
 func (a *App) CloseQuick() { a.closeQuick(true) }
+
+func (a *App) updateStatus() string {
+	if a.upd == nil {
+		return ""
+	}
+	return a.upd.Status()
+}
+
+func (a *App) CheckUpdates() error {
+	if a.upd == nil {
+		return errNoUpdater
+	}
+	go a.upd.check()
+	return nil
+}
 
 func (a *App) registerCurrentHotkey() {
 	a.mu.Lock()

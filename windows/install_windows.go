@@ -14,11 +14,11 @@ import (
 
 	"github.com/go-ole/go-ole"
 	"github.com/go-ole/go-ole/oleutil"
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
 const (
-	version      = "1.0.0"
 	uninstallKey = `Software\Microsoft\Windows\CurrentVersion\Uninstall\WordBar`
 )
 
@@ -53,7 +53,7 @@ func unblock(path string) {
 
 // selfInstall copies the exe to %LOCALAPPDATA%\Programs\WordBar, registers it like a normal app
 // and relaunches from there. Returns true when this process should exit.
-func selfInstall() bool {
+func selfInstall(extraArgs ...string) bool {
 	exe := currentExe()
 	target := installedExe()
 	if exe == "" || strings.EqualFold(exe, target) {
@@ -80,7 +80,7 @@ func selfInstall() bool {
 	if firstInstall || launchAtLogin() {
 		_ = setLaunchAtLoginPath(true, target)
 	}
-	if err := exec.Command(target).Start(); err != nil {
+	if err := exec.Command(target, extraArgs...).Start(); err != nil {
 		return false
 	}
 	return true
@@ -199,6 +199,16 @@ func uninstall(dataDir string) {
 	// A running exe can't delete itself, so let cmd do it once we've exited
 	_ = hiddenCommand("cmd", "/C", "ping 127.0.0.1 -n 3 >nul & rmdir /S /Q \""+installDir()+"\"").Start()
 	message("WordBar", "WordBar видалено.\nТвої слова залишились у "+dataDir+" — якщо встановиш знову, вони підтягнуться.")
+}
+
+// waitForExit lets an update replace the exe only after the old process is gone
+func waitForExit(pid int) {
+	h, err := windows.OpenProcess(windows.SYNCHRONIZE, false, uint32(pid))
+	if err != nil {
+		return
+	}
+	defer windows.CloseHandle(h)
+	_, _ = windows.WaitForSingleObject(h, 15000)
 }
 
 func message(title, text string) {
