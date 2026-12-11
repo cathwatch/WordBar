@@ -76,7 +76,7 @@ Only to translate new words. Practice, the dictionary and stats work offline.
 In a file called `words.json`. The “Data folder” button in Settings opens it. Copy that file into the same folder on the other computer. The format is the same on Mac and Windows.
 
 **How do I update?**
-You don't need to do anything: WordBar checks for updates and installs them while you're not using it. To check by hand, go to Settings → Check for updates.
+WordBar checks for and downloads updates on its own, and when a new version is ready it shows an **Update** button. Nothing is installed until you click it. To check by hand, go to Settings → Check for updates.
 
 **The shortcut doesn't work.**
 Another app may already be using it. Change it in Settings: click the current shortcut and press a new one.

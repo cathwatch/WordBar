@@ -53,6 +53,7 @@ type State struct {
 	HotkeyError   string      `json:"hotkeyError"`
 	Version       string      `json:"version"`
 	UpdateStatus  string      `json:"updateStatus"`
+	UpdateReady   string      `json:"updateReady"`
 }
 
 // quickAdd is the popup opened by the global hotkey; it remembers what to go back to
@@ -236,6 +237,7 @@ func (a *App) State() State {
 		HotkeyError:   hkErr,
 		Version:       version,
 		UpdateStatus:  a.updateStatus(),
+		UpdateReady:   a.updateReady(),
 	}
 }
 
@@ -376,6 +378,20 @@ func (a *App) updateStatus() string {
 		return ""
 	}
 	return a.upd.Status()
+}
+
+func (a *App) updateReady() string {
+	if a.upd == nil {
+		return ""
+	}
+	return a.upd.readyVersion()
+}
+
+func (a *App) InstallUpdate() error {
+	if a.upd == nil {
+		return errNoUpdater
+	}
+	return a.upd.install()
 }
 
 func (a *App) CheckUpdates() error {

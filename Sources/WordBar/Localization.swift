@@ -79,7 +79,10 @@ private let english: [String: String] = [
     "збірка для розробки — оновлення вимкнені": "development build — updates are off",
     "перевіряю оновлення…": "checking for updates…",
     "остання версія": "up to date",
-    "завантажено %@ — встановиться, коли WordBar буде неактивний": "downloaded %@ — will install when WordBar is idle",
+    "доступна версія %@": "version %@ is available",
+    "Доступна нова версія %@": "New version %@ is available",
+    "Оновити": "Update",
+    "Встановити %@": "Install %@",
     "не вдалося перевірити оновлення": "couldn't check for updates",
     "не вдалося встановити оновлення": "couldn't install the update",
 

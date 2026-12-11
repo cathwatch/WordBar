@@ -78,8 +78,14 @@ struct SettingsView: View {
                 Text("WordBar \(updater.version)" + (updater.status.isEmpty ? "" : " · \(updater.status)"))
                     .lineLimit(2)
                 Spacer()
-                Button(L("Перевірити оновлення")) { updater.check() }
-                    .controlSize(.small)
+                if let v = updater.available {
+                    Button(L("Встановити %@", v)) { updater.install() }
+                        .controlSize(.small)
+                        .buttonStyle(.borderedProminent)
+                } else {
+                    Button(L("Перевірити оновлення")) { updater.check() }
+                        .controlSize(.small)
+                }
             }
             .font(.caption2).foregroundStyle(.tertiary)
         }

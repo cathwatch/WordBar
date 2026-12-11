@@ -255,3 +255,6 @@ hr { border: none; border-top: 1px solid var(--line); margin: 0; width: 100%; }
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+button.upd { padding: 2px 9px; font-size: 11.5px; font-weight: 600; border-radius: 99px; border: none; background: var(--accent); color: #fff; margin-right: 4px; }
+button.upd:hover { filter: brightness(1.1); }

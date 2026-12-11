@@ -30,6 +30,7 @@ type updater struct {
 	status  string
 	running bool
 	ready   string
+	readyV  string
 }
 
 func newUpdater(a *App) *updater {
@@ -93,10 +94,15 @@ func (u *updater) check() {
 		return
 	}
 	u.mu.Lock()
-	u.ready = path
+	u.ready, u.readyV = path, newVersion
 	u.mu.Unlock()
-	u.setStatus(fmt.Sprintf("завантажено %s — встановиться, коли WordBar буде згорнутий", newVersion))
-	go u.applyWhenIdle(path)
+	u.setStatus(fmt.Sprintf("доступна версія %s", newVersion))
+}
+
+func (u *updater) readyVersion() string {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.readyV
 }
 
 func (u *updater) download() (path, newVersion string, err error) {
@@ -155,26 +161,24 @@ func (u *updater) download() (path, newVersion string, err error) {
 	return path, m.Version, nil
 }
 
-// applyWhenIdle waits until the user isn't in the panel or the quick-add popup, then hands over to the new exe
-func (u *updater) applyWhenIdle(path string) {
-	for {
-		u.app.mu.Lock()
-		busy := u.app.expanded || u.app.quick.active
-		u.app.mu.Unlock()
-		if !busy {
-			break
-		}
-		time.Sleep(time.Minute)
+// install hands over to the downloaded exe; only ever called when the user clicks "update"
+func (u *updater) install() error {
+	u.mu.Lock()
+	path := u.ready
+	u.mu.Unlock()
+	if path == "" {
+		return errNoUpdater
 	}
 	cmd := exec.Command(path, "--wait-pid", strconv.Itoa(os.Getpid()), "--updated")
 	if err := cmd.Start(); err != nil {
 		u.mu.Lock()
-		u.ready = ""
+		u.ready, u.readyV = "", ""
 		u.mu.Unlock()
 		u.setStatus("не вдалося встановити оновлення")
-		return
+		return err
 	}
-	u.app.Quit()
+	go u.app.Quit()
+	return nil
 }
 
 var errNoUpdater = errors.New("оновлення недоступні")

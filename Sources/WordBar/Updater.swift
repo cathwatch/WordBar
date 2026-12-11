@@ -2,8 +2,8 @@ import AppKit
 import CryptoKit
 import Foundation
 
-/// Checks GitHub Releases for a newer signed build, downloads it in the background
-/// and swaps the .app once the user isn't using WordBar.
+/// Checks GitHub Releases for a newer signed build and downloads it in the background;
+/// the .app is swapped only when the user clicks "install".
 @MainActor
 final class Updater: ObservableObject {
     static let shared = Updater()
@@ -12,6 +12,7 @@ final class Updater: ObservableObject {
     private static let publicKey = "8pFDgHPp+XOSAxd2MXcvDKD5jk/XJUvOehaNx3qVrwM="
 
     @Published private(set) var status = ""
+    @Published private(set) var available: String?
 
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
     private var checking = false
@@ -49,8 +50,8 @@ final class Updater: ObservableObject {
                     return
                 }
                 readyApp = app
-                status = L("завантажено %@ — встановиться, коли WordBar буде неактивний", newVersion)
-                applyWhenIdle()
+                available = newVersion
+                status = L("доступна версія %@", newVersion)
             } catch {
                 status = L("не вдалося перевірити оновлення")
             }
@@ -96,13 +97,12 @@ final class Updater: ObservableObject {
         else { throw URLError(.secureConnectionFailed) }
     }
 
-    private func applyWhenIdle() {
+    #if DEBUG
+    func simulateAvailable(_ v: String?) { available = v }
+    #endif
+
+    func install() {
         guard let app = readyApp else { return }
-        // Don't yank the app away while the menu, the settings or the quick-add panel is in use
-        if NSApp.isActive || AppDelegate.quickAdd?.isOpen == true {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in self?.applyWhenIdle() }
-            return
-        }
         let target = Bundle.main.bundleURL.path
         let script = """
         while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.2; done
@@ -118,6 +118,7 @@ final class Updater: ObservableObject {
             NSApp.terminate(nil)
         } catch {
             readyApp = nil
+            available = nil
             status = L("не вдалося встановити оновлення")
         }
     }

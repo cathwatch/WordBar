@@ -12,8 +12,30 @@ struct RootView: View {
         _tab = State(initialValue: tab)
     }
     @AppStorage(AppLanguage.key) private var appLang = AppLanguage.systemDefault
+    @ObservedObject private var updater = Updater.shared
 
     var body: some View {
+        VStack(spacing: 8) {
+            if let v = updater.available {
+                HStack {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+                    Text(L("Доступна нова версія %@", v)).font(.callout)
+                    Spacer()
+                    Button(L("Оновити")) { updater.install() }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .panelBackground()
+            }
+            content
+        }
+        .padding(10)
+        .id(appLang)
+    }
+
+    private var content: some View {
         HStack(alignment: .top, spacing: 10) {
             Group {
                 switch tab {
@@ -36,8 +58,6 @@ struct RootView: View {
                 TileButton(icon: "power", title: L("Вийти")) { NSApp.terminate(nil) }
             }
         }
-        .padding(10)
-        .id(appLang)
     }
 }
 

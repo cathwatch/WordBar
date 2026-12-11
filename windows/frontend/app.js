@@ -101,7 +101,10 @@ const EN = {
   "перевіряю оновлення…": "checking for updates…",
   "не вдалося перевірити оновлення": "couldn't check for updates",
   "остання версія": "up to date",
-  "завантажено %s — встановиться, коли WordBar буде згорнутий": "downloaded %s — will install when WordBar is collapsed",
+  "доступна версія %s": "version %s is available",
+  "Оновити": "Update",
+  "Встановити %s": "Install %s",
+  "Встановити оновлення %s — WordBar перезапуститься": "Install update %s — WordBar will restart",
   "не вдалося встановити оновлення": "couldn't install the update",
   "оновлення недоступні": "updates are unavailable",
   "%s вже зайняте іншою програмою — вибери іншу комбінацію": "%s is already used by another app — pick another shortcut",
@@ -255,6 +258,11 @@ function render() {
   }
 }
 
+function updateButton() {
+  const v = S.st.updateReady;
+  return v ? `<button class="upd nodrag" data-act="installUpdate" title="${esc(t("Встановити оновлення %s — WordBar перезапуститься", v))}">${t("Оновити")}</button>` : "";
+}
+
 function widgetView() {
   const due = S.st.due;
   return `
@@ -262,6 +270,7 @@ function widgetView() {
     <span class="logo">${I.book}</span><b>WordBar</b>
     ${due > 0 ? `<span class="badge">${due}</span>` : ""}
     <span class="sp"></span>
+    ${updateButton()}
     <button class="ib nodrag" data-act="expand" title="${t("Відкрити WordBar")}">${I.expand}</button>
     <button class="ib nodrag" data-act="hideWidget" title="${t("Сховати віджет (повернути — з трею)")}">${I.x}</button>
   </header>
@@ -278,6 +287,7 @@ function fullView() {
   <header class="bar drag">
     <span class="logo">${I.book}</span><b>WordBar</b>
     <span class="sp"></span>
+    ${updateButton()}
     <button class="ib nodrag" data-act="collapse" title="${t("Згорнути у віджет (Esc)")}">${I.collapse}</button>
   </header>
   <div class="f-main">
@@ -776,7 +786,9 @@ function settingsView() {
     <div class="row tiny faint">
       <span>WordBar ${esc(S.st.version || "")}${S.st.updateStatus ? ` · ${esc(t(S.st.updateStatus))}` : ""}</span>
       <span class="sp"></span>
-      <button class="tiny" style="padding:2px 8px" data-act="checkUpdates">${t("Перевірити оновлення")}</button>
+      ${S.st.updateReady
+        ? `<button class="tiny primary" style="padding:2px 8px" data-act="installUpdate">${t("Встановити %s", esc(S.st.updateReady))}</button>`
+        : `<button class="tiny" style="padding:2px 8px" data-act="checkUpdates">${t("Перевірити оновлення")}</button>`}
     </div>
     </div>`;
 }
@@ -969,6 +981,7 @@ const actions = {
   },
   openData: () => api().OpenDataDir(),
   checkUpdates: () => api().CheckUpdates(),
+  installUpdate: () => api().InstallUpdate(),
   recordHotkey: () => (S.hk.recording ? stopRecording() : startRecording()),
   resetHotkey: () => applyHotkey(2 | 4, "E".charCodeAt(0), DEFAULT_HOTKEY),
 };

@@ -19,6 +19,11 @@ enum Snapshot {
                 for (name, tab) in tabs {
                     await render(RootView(tab: tab), wait: 1, to: out.appendingPathComponent("\(name).png"))
                 }
+                if ProcessInfo.processInfo.environment["WORDBAR_SNAPSHOT_UPDATE"] != nil {
+                    Updater.shared.simulateAvailable("1.0.4")
+                    await render(RootView(tab: .settings), wait: 1, to: out.appendingPathComponent("update.png"))
+                    Updater.shared.simulateAvailable(nil)
+                }
                 await render(AddView(quick: true, initialText: "breathtaking")
                     .frame(width: QuickAddController.size.width, height: QuickAddController.size.height),
                              wait: 4, to: out.appendingPathComponent("quick-add.png"))
