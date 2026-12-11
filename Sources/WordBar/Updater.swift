@@ -23,7 +23,7 @@ final class Updater: ObservableObject {
 
     func start() {
         if UserDefaults.standard.string(forKey: "lastRunVersion").map({ Self.newer(version, than: $0) }) == true {
-            status = "оновлено до \(version)"
+            status = L("оновлено до %@", version)
         }
         UserDefaults.standard.set(version, forKey: "lastRunVersion")
 
@@ -36,23 +36,23 @@ final class Updater: ObservableObject {
     func check() {
         guard !checking, readyApp == nil else { return }
         guard Bundle.main.bundleURL.pathExtension == "app" else {
-            status = "збірка для розробки — оновлення вимкнені"
+            status = L("збірка для розробки — оновлення вимкнені")
             return
         }
         checking = true
-        status = "перевіряю оновлення…"
+        status = L("перевіряю оновлення…")
         Task {
             defer { checking = false }
             do {
                 guard let (app, newVersion) = try await download() else {
-                    status = "остання версія"
+                    status = L("остання версія")
                     return
                 }
                 readyApp = app
-                status = "завантажено \(newVersion) — встановиться, коли WordBar буде неактивний"
+                status = L("завантажено %@ — встановиться, коли WordBar буде неактивний", newVersion)
                 applyWhenIdle()
             } catch {
-                status = "не вдалося перевірити оновлення"
+                status = L("не вдалося перевірити оновлення")
             }
         }
     }
@@ -118,7 +118,7 @@ final class Updater: ObservableObject {
             NSApp.terminate(nil)
         } catch {
             readyApp = nil
-            status = "не вдалося встановити оновлення"
+            status = L("не вдалося встановити оновлення")
         }
     }
 

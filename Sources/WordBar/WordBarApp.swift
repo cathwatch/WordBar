@@ -25,7 +25,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationDidFinishLaunching(_ notification: Notification) {
+        for key in ["foreignLang", "nativeLang"] where UserDefaults.standard.string(forKey: key).map({ !studyLanguages.contains($0) }) == true {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
         Self.quickAdd = QuickAddController(store: .shared)
+        #if DEBUG
+        if let dir = ProcessInfo.processInfo.environment["WORDBAR_SNAPSHOT_DIR"] {
+            Snapshot.run(to: URL(fileURLWithPath: dir, isDirectory: true))
+            return
+        }
+        #endif
         Updater.shared.start()
     }
 }

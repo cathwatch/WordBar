@@ -21,22 +21,22 @@ struct StatsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(icon: "chart.bar.xaxis", title: "Статистика")
+            SectionHeader(icon: "chart.bar.xaxis", title: L("Статистика"))
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                stat("Всього слів", "\(store.words.count)")
-                stat("Вивчено", "\(store.words.filter(\.isLearned).count)")
-                stat("На повторення", "\(store.dueCount)")
-                stat("Точність", accuracy)
-                stat("За тиждень", "+\(addedThisWeek)")
-                stat("Відповідей", "\(store.words.reduce(0) { $0 + $1.correct + $1.wrong })")
+                stat(L("Всього слів"), "\(store.words.count)")
+                stat(L("Вивчено"), "\(store.words.filter(\.isLearned).count)")
+                stat(L("На повторення"), "\(store.dueCount)")
+                stat(L("Точність"), accuracy)
+                stat(L("За тиждень"), "+\(addedThisWeek)")
+                stat(L("Відповідей"), "\(store.words.reduce(0) { $0 + $1.correct + $1.wrong })")
             }
 
-            Text("Рівні засвоєння").font(.caption).foregroundStyle(.secondary)
+            Text(L("Рівні засвоєння")).font(.caption).foregroundStyle(.secondary)
             boxesChart
 
             if !hardest.isEmpty {
-                Text("Найважчі").font(.caption).foregroundStyle(.secondary)
+                Text(L("Найважчі")).font(.caption).foregroundStyle(.secondary)
                 ForEach(hardest) { w in
                     HStack {
                         Text(w.text).fontWeight(.medium)

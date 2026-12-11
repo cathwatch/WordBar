@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 func TestIsCorrect(t *testing.T) {
@@ -119,5 +120,20 @@ func TestTranslateLive(t *testing.T) {
 			t.Fatalf("%s: %v", in, err)
 		}
 		t.Logf("%s → %+v", in, *r)
+	}
+}
+
+func TestSplitSpeech(t *testing.T) {
+	if got := SplitSpeech("  hello   world "); len(got) != 1 || got[0] != "hello world" {
+		t.Fatalf("short: %q", got)
+	}
+	long := strings.Repeat("слово ", 100)
+	for _, c := range SplitSpeech(long) {
+		if n := utf8.RuneCountInString(c); n > ttsChunk || n == 0 {
+			t.Fatalf("chunk len %d", n)
+		}
+	}
+	if got := SplitSpeech(strings.Repeat("a", 400)); len(got) != 3 {
+		t.Fatalf("huge word: %d chunks", len(got))
 	}
 }

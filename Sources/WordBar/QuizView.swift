@@ -21,27 +21,27 @@ struct QuizView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(icon: "brain.head.profile", title: "Тест",
-                          subtitle: practice ? "Вільне тренування" : "На повторення: \(store.dueCount)")
+            SectionHeader(icon: "brain.head.profile", title: L("Тест"),
+                          subtitle: practice ? L("Вільне тренування") : L("На повторення: %@", "\(store.dueCount)"))
 
             HStack(spacing: 8) {
                 Picker("", selection: $mode) {
-                    Text("Легко").tag("choice")
-                    Text("Середньо").tag("cards")
-                    Text("Важко").tag("type")
+                    Text(L("Легко")).tag("choice")
+                    Text(L("Середньо")).tag("cards")
+                    Text(L("Важко")).tag("type")
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .help("Легко — вибір з трьох, Середньо — картки, Важко — ввести відповідь")
+                .help(L("Легко — вибір з трьох, Середньо — картки, Важко — ввести відповідь"))
 
                 Picker("", selection: $direction) {
                     Text("\(foreignLang.uppercased()) → \(nativeLang.uppercased())").tag("toNative")
                     Text("\(nativeLang.uppercased()) → \(foreignLang.uppercased())").tag("toForeign")
-                    Text("Змішано").tag("mixed")
+                    Text(L("Змішано")).tag("mixed")
                 }
                 .labelsHidden()
                 .fixedSize()
-                .help("Напрям: що показувати і що відповідати")
+                .help(L("Напрям: що показувати і що відповідати"))
             }
             .onChange(of: mode) { _ in next(keepWord: true) }
             .onChange(of: direction) { _ in next(keepWord: true) }
@@ -56,7 +56,7 @@ struct QuizView: View {
 
             if sessionTotal > 0 {
                 HStack {
-                    Text("Сесія: \(sessionRight) з \(sessionTotal)")
+                    Text(L("Сесія: %@ з %@", "\(sessionRight)", "\(sessionTotal)"))
                     Spacer()
                     ProgressView(value: Double(sessionRight), total: Double(sessionTotal))
                         .frame(width: 120)
@@ -76,10 +76,10 @@ struct QuizView: View {
             Image(systemName: store.words.isEmpty ? "tray" : "checkmark.seal.fill")
                 .font(.system(size: 40, weight: .light))
                 .foregroundStyle(store.words.isEmpty ? Color.secondary : Color.green)
-            Text(store.words.isEmpty ? "Спочатку додай кілька слів" : "Все повторено на сьогодні 🎉")
+            Text(store.words.isEmpty ? L("Спочатку додай кілька слів") : L("Все повторено на сьогодні 🎉"))
                 .font(.system(size: 14, weight: .medium))
             if !store.words.isEmpty {
-                Button("Потренуватись ще") {
+                Button(L("Потренуватись ще")) {
                     practice = true
                     next()
                 }
@@ -96,7 +96,7 @@ struct QuizView: View {
 
         VStack(spacing: 14) {
             VStack(spacing: 6) {
-                Text(askForeign ? "Що означає" : "Як буде \(langName(foreignLang))")
+                Text(askForeign ? L("Що означає") : L("Як буде %@", languageIn(foreignLang)))
                     .font(.caption).foregroundStyle(.secondary)
                 HStack(spacing: 6) {
                     Text(prompt)
@@ -138,27 +138,27 @@ struct QuizView: View {
             .frame(maxWidth: .infinity)
             HStack(spacing: 10) {
                 Button { grade(w, correct: false) } label: {
-                    Label("Не знав", systemImage: "xmark").frame(maxWidth: .infinity)
+                    Label(L("Не знав"), systemImage: "xmark").frame(maxWidth: .infinity)
                 }
                 .keyboardShortcut(.leftArrow, modifiers: [])
                 .tint(.red)
                 Button { grade(w, correct: true) } label: {
-                    Label("Знав", systemImage: "checkmark").frame(maxWidth: .infinity)
+                    Label(L("Знав"), systemImage: "checkmark").frame(maxWidth: .infinity)
                 }
                 .keyboardShortcut(.rightArrow, modifiers: [])
                 .tint(.green)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            Text("← / → на клавіатурі").font(.caption2).foregroundStyle(.tertiary)
+            Text(L("← / → на клавіатурі")).font(.caption2).foregroundStyle(.tertiary)
         } else {
             Button { revealed = true } label: {
-                Text("Показати переклад").frame(maxWidth: .infinity)
+                Text(L("Показати переклад")).frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
             .keyboardShortcut(.space, modifiers: [])
-            Text("пробіл — показати").font(.caption2).foregroundStyle(.tertiary)
+            Text(L("пробіл — показати")).font(.caption2).foregroundStyle(.tertiary)
         }
     }
 
@@ -189,12 +189,12 @@ struct QuizView: View {
                 .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: [])
             }
             if picked != nil {
-                Button { next() } label: { Text("Далі").frame(maxWidth: .infinity) }
+                Button { next() } label: { Text(L("Далі")).frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
             } else {
-                Text("1 / 2 / 3 на клавіатурі").font(.caption2).foregroundStyle(.tertiary)
+                Text(L("1 / 2 / 3 на клавіатурі")).font(.caption2).foregroundStyle(.tertiary)
             }
         }
     }
@@ -227,14 +227,9 @@ struct QuizView: View {
         return (distractors + [correct]).shuffled()
     }
 
-    private func langName(_ code: String) -> String {
-        ["en": "англійською", "uk": "українською", "pl": "польською", "de": "німецькою",
-         "fr": "французькою", "es": "іспанською", "it": "італійською", "ru": "російською"][code] ?? code
-    }
-
     @ViewBuilder
     private func typeControls(_ w: Word, expected: String) -> some View {
-        TextField("Твоя відповідь", text: $answer)
+        TextField(L("Твоя відповідь"), text: $answer)
             .textFieldStyle(.roundedBorder)
             .controlSize(.large)
             .focused($answerFocused)
@@ -244,25 +239,25 @@ struct QuizView: View {
 
         if let verdict {
             VStack(spacing: 4) {
-                Label(verdict ? "Правильно!" : "Не зовсім", systemImage: verdict ? "checkmark.circle.fill" : "xmark.circle.fill")
+                Label(verdict ? L("Правильно!") : L("Не зовсім"), systemImage: verdict ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .foregroundStyle(verdict ? .green : .red)
                     .font(.system(size: 14, weight: .semibold))
                 Text(expected).font(.system(size: 15)).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
-            Button { next() } label: { Text("Далі").frame(maxWidth: .infinity) }
+            Button { next() } label: { Text(L("Далі")).frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
         } else {
             HStack {
-                Button("Не знаю") {
+                Button(L("Не знаю")) {
                     verdict = false
                     store.record(w.id, correct: false)
                     sessionTotal += 1
                 }
                 Spacer()
-                Button("Перевірити") { check(w) }
+                Button(L("Перевірити")) { check(w) }
                     .buttonStyle(.borderedProminent)
                     .disabled(answer.trimmingCharacters(in: .whitespaces).isEmpty)
             }

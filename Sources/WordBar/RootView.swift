@@ -6,7 +6,12 @@ enum Tab {
 
 struct RootView: View {
     @EnvironmentObject private var store: WordStore
-    @State private var tab: Tab = .add
+    @State private var tab: Tab
+
+    init(tab: Tab = .add) {
+        _tab = State(initialValue: tab)
+    }
+    @AppStorage(AppLanguage.key) private var appLang = AppLanguage.systemDefault
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -23,15 +28,16 @@ struct RootView: View {
             .panelBackground()
 
             VStack(spacing: 8) {
-                TileButton(icon: "plus.circle", title: "Додати", selected: tab == .add) { tab = .add }
-                TileButton(icon: "list.bullet.rectangle", title: "Слова", selected: tab == .words) { tab = .words }
-                TileButton(icon: "brain.head.profile", title: "Тест", selected: tab == .quiz, badge: store.dueCount) { tab = .quiz }
-                TileButton(icon: "chart.bar.xaxis", title: "Статистика", selected: tab == .stats) { tab = .stats }
-                TileButton(icon: "gearshape", title: "Налаштування", selected: tab == .settings) { tab = .settings }
-                TileButton(icon: "power", title: "Вийти") { NSApp.terminate(nil) }
+                TileButton(icon: "plus.circle", title: L("Додати"), selected: tab == .add) { tab = .add }
+                TileButton(icon: "list.bullet.rectangle", title: L("Слова"), selected: tab == .words) { tab = .words }
+                TileButton(icon: "brain.head.profile", title: L("Тест"), selected: tab == .quiz, badge: store.dueCount) { tab = .quiz }
+                TileButton(icon: "chart.bar.xaxis", title: L("Статистика"), selected: tab == .stats) { tab = .stats }
+                TileButton(icon: "gearshape", title: L("Налаштування"), selected: tab == .settings) { tab = .settings }
+                TileButton(icon: "power", title: L("Вийти")) { NSApp.terminate(nil) }
             }
         }
         .padding(10)
+        .id(appLang)
     }
 }
 
@@ -110,10 +116,11 @@ struct Chip: View {
     var body: some View {
         let label = Text(text)
             .font(.system(size: 11.5))
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Capsule().fill(Color.primary.opacity(0.08)))
-            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.12)))
+            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.primary.opacity(0.08)))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.primary.opacity(0.12)))
         if let action {
             Button(action: action) { label }.buttonStyle(.plain)
         } else {
@@ -133,7 +140,7 @@ struct BoxDots: View {
                     .frame(width: 5, height: 5)
             }
         }
-        .help("Рівень засвоєння: \(box)")
+        .help(L("Рівень засвоєння: %@", "\(box)"))
     }
 }
 

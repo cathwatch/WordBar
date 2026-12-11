@@ -302,7 +302,7 @@ struct HotKeyRecorder: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Button(recording ? "Натисни…" : controller.label) {
+                Button(recording ? L("Натисни…") : controller.label) {
                     recording ? stop() : start()
                 }
                 .font(.system(size: 12, design: .monospaced))
@@ -314,15 +314,15 @@ struct HotKeyRecorder: View {
                         error = nil
                     } label: { Image(systemName: "arrow.uturn.backward") }
                     .buttonStyle(.borderless)
-                    .help("Скинути на ⌥⌘E")
+                    .help(L("Скинути на ⌥⌘E"))
                 }
             }
             if let error {
                 Text(error).font(.caption).foregroundStyle(.orange)
             } else if recording {
-                Text("Натисни нову комбінацію з ⌘, ⌥ або ⌃. Esc — скасувати").font(.caption).foregroundStyle(.secondary)
+                Text(L("Натисни нову комбінацію з ⌘, ⌥ або ⌃. Esc — скасувати")).font(.caption).foregroundStyle(.secondary)
             } else if !controller.registered {
-                Text("\(controller.label) вже зайняте іншою програмою").font(.caption).foregroundStyle(.orange)
+                Text(L("%@ вже зайняте іншою програмою", controller.label)).font(.caption).foregroundStyle(.orange)
             }
         }
         .onDisappear { stop() }
@@ -352,11 +352,11 @@ struct HotKeyRecorder: View {
         let key = Int(event.keyCode)
         if key == kVK_Escape && mods == 0 { return stop() }
         guard HotKeyFormat.keyName(key) != nil else {
-            error = "Цю клавішу не можна використати"
+            error = L("Цю клавішу не можна використати")
             return
         }
         guard mods & (cmdKey | optionKey | controlKey) != 0 else {
-            error = "Додай ⌘, ⌥ або ⌃ — інакше клавіша заважатиме друкувати"
+            error = L("Додай ⌘, ⌥ або ⌃ — інакше клавіша заважатиме друкувати")
             return
         }
         if let monitor { NSEvent.removeMonitor(monitor) }
@@ -364,7 +364,7 @@ struct HotKeyRecorder: View {
         recording = false
         error = controller.setHotKey(keyCode: key, modifiers: mods)
             ? nil
-            : "\(HotKeyFormat.label(keyCode: key, modifiers: mods)) зайняте іншою програмою або системою"
+            : L("%@ зайняте іншою програмою або системою", HotKeyFormat.label(keyCode: key, modifiers: mods))
     }
 }
 

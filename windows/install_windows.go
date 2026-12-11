@@ -70,7 +70,7 @@ func selfInstall(extraArgs ...string) bool {
 		killOtherInstances()
 		time.Sleep(700 * time.Millisecond)
 		if err := copyExe(exe, target); err != nil {
-			message("WordBar", "Не вдалося встановити WordBar: "+err.Error()+"\nПрограма запуститься без встановлення.")
+			message("WordBar", tr("Не вдалося встановити WordBar: %s\nПрограма запуститься без встановлення.", err.Error()))
 			return false
 		}
 	}
@@ -150,7 +150,7 @@ func createShortcut(lnk, target string) error {
 	for prop, val := range map[string]string{
 		"TargetPath":       target,
 		"WorkingDirectory": filepath.Dir(target),
-		"Description":      "WordBar — словник і тренування слів",
+		"Description":      tr("WordBar — словник і тренування слів"),
 		"IconLocation":     target + ",0",
 	} {
 		if _, err := oleutil.PutProperty(sc, prop, val); err != nil {
@@ -198,7 +198,7 @@ func uninstall(dataDir string) {
 	_ = registry.DeleteKey(registry.CURRENT_USER, uninstallKey)
 	// A running exe can't delete itself, so let cmd do it once we've exited
 	_ = hiddenCommand("cmd", "/C", "ping 127.0.0.1 -n 3 >nul & rmdir /S /Q \""+installDir()+"\"").Start()
-	message("WordBar", "WordBar видалено.\nТвої слова залишились у "+dataDir+" — якщо встановиш знову, вони підтягнуться.")
+	message("WordBar", tr("WordBar видалено.\nТвої слова залишились у %s — якщо встановиш знову, вони підтягнуться.", dataDir))
 }
 
 // waitForExit lets an update replace the exe only after the old process is gone

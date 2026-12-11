@@ -31,7 +31,8 @@ final class WordStore: ObservableObject {
 
     init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        dataDirectory = base.appendingPathComponent("WordBar", isDirectory: true)
+        dataDirectory = ProcessInfo.processInfo.environment["WORDBAR_DATA_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+            ?? base.appendingPathComponent("WordBar", isDirectory: true)
         try? FileManager.default.createDirectory(at: dataDirectory, withIntermediateDirectories: true)
         fileURL = dataDirectory.appendingPathComponent("words.json")
         load()

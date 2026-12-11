@@ -11,7 +11,7 @@ struct TranslationResult: Equatable {
 enum Translator {
     enum Failure: LocalizedError {
         case badResponse
-        var errorDescription: String? { "Не вдалося отримати переклад" }
+        var errorDescription: String? { L("Не вдалося отримати переклад") }
     }
 
     private struct Response: Decodable {

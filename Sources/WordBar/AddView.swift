@@ -31,18 +31,18 @@ struct AddView: View {
             if quick {
                 HStack {
                     Image(systemName: "character.book.closed.fill").foregroundStyle(Color.accentColor)
-                    Text("Додати слово").font(.headline)
+                    Text(L("Додати слово")).font(.headline)
                     Spacer()
                     Button { onDone?() } label: { Image(systemName: "xmark") }
                         .buttonStyle(.borderless)
-                        .help("Закрити (Esc)")
+                        .help(L("Закрити (Esc)"))
                 }
             } else {
-                SectionHeader(icon: "plus.circle", title: "Нове слово", subtitle: "Слово або фраза — переклад підтягнеться сам")
+                SectionHeader(icon: "plus.circle", title: L("Нове слово"), subtitle: L("Слово або фраза — переклад підтягнеться сам"))
             }
 
             HStack(spacing: 6) {
-                TextField("наприклад: serendipity", text: $input)
+                TextField(L("наприклад: serendipity"), text: $input)
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.large)
                     .focused($focused)
@@ -50,7 +50,7 @@ struct AddView: View {
                 Button(action: pasteFromClipboard) {
                     Image(systemName: "doc.on.clipboard")
                 }
-                .help("Вставити з буфера")
+                .help(L("Вставити з буфера"))
                 .controlSize(.large)
             }
 
@@ -58,34 +58,34 @@ struct AddView: View {
 
             Group {
                 if loading {
-                    HStack { ProgressView().controlSize(.small); Text("Перекладаю…").foregroundStyle(.secondary) }
+                    HStack { ProgressView().controlSize(.small); Text(L("Перекладаю…")).foregroundStyle(.secondary) }
                 } else if let error {
                     Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                 } else if let result {
                     resultCard(result)
                 } else if let savedText {
-                    Label("«\(savedText)» збережено", systemImage: "checkmark.circle.fill")
+                    Label(L("«%@» збережено", savedText), systemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                 } else if quick {
                     VStack(alignment: .leading, spacing: 8) {
                         switch note {
                         case .noAccess:
-                            Label("WordBar не має доступу Accessibility, тому не може взяти виділене слово.",
+                            Label(L("WordBar не має доступу Accessibility, тому не може взяти виділене слово."),
                                   systemImage: "lock.shield")
                                 .font(.callout).foregroundStyle(.orange)
-                            Text("Увімкни WordBar у Приватність → Accessibility. Якщо він там уже є — прибери «−» і додай знову: після перевстановлення старий дозвіл не діє.")
+                            Text(L("Увімкни WordBar у Приватність → Accessibility. Якщо він там уже є — прибери «−» і додай знову: після перевстановлення старий дозвіл не діє."))
                                 .font(.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Button("Відкрити налаштування Accessibility") {
+                            Button(L("Відкрити налаштування Accessibility")) {
                                 NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                                 onDone?()
                             }
                         case .nothingSelected:
-                            Text("Не вдалося взяти виділене — введи слово вручну").font(.caption).foregroundStyle(.secondary)
+                            Text(L("Не вдалося взяти виділене — введи слово вручну")).font(.caption).foregroundStyle(.secondary)
                         case nil:
                             EmptyView()
                         }
-                        Text("Enter — зберегти, Esc — закрити").font(.caption).foregroundStyle(.tertiary)
+                        Text(L("Enter — зберегти, Esc — закрити")).font(.caption).foregroundStyle(.tertiary)
                     }
                 }
             }
@@ -111,44 +111,61 @@ struct AddView: View {
     @ViewBuilder
     private func resultCard(_ r: TranslationResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(r.original).font(.system(size: 17, weight: .semibold)).textSelection(.enabled)
-                Button { Speaker.say(r.original, lang: r.sourceLang) } label: { Image(systemName: "speaker.wave.2") }
-                    .buttonStyle(.borderless)
-                Spacer()
-                Text("\(r.sourceLang.uppercased()) → \(nativeLang.uppercased())")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-
-            TextField("Переклад", text: $translation)
-                .textFieldStyle(.roundedBorder)
-                .onSubmit(save)
-
-            if !r.alternatives.isEmpty {
-                Text("Інші значення (клік — додати)").font(.caption).foregroundStyle(.secondary)
-                FlowLayout(spacing: 5) {
-                    ForEach(r.alternatives, id: \.self) { alt in
-                        Chip(text: alt) { appendAlternative(alt) }
-                    }
-                }
+            if quick {
+                ScrollView { resultBody(r).padding(.trailing, 8) }
+            } else {
+                resultBody(r)
             }
 
             HStack {
                 if store.contains(r.original) != nil {
-                    Text("Вже є у словнику — оновиться").font(.caption).foregroundStyle(.secondary)
+                    Text(L("Вже є у словнику — оновиться")).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Зберегти", action: save)
+                Button(L("Зберегти"), action: save)
                     .keyboardShortcut(.defaultAction)
                     .disabled(translation.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
     }
 
+    private func resultBody(_ r: TranslationResult) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(r.original)
+                    .font(.system(size: r.original.count > 40 ? 14 : 17, weight: .semibold))
+                    .lineLimit(4)
+                    .textSelection(.enabled)
+                    .help(r.original)
+                Button { Speaker.say(r.original, lang: r.sourceLang) } label: { Image(systemName: "speaker.wave.2") }
+                    .buttonStyle(.borderless)
+                Spacer()
+                Text("\(r.sourceLang.uppercased()) → \(nativeLang.uppercased())")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize()
+            }
+
+            TextField(L("Переклад"), text: $translation, axis: .vertical)
+                .textFieldStyle(.roundedBorder)
+                .lineLimit(1...6)
+                .onSubmit(save)
+
+            if !r.alternatives.isEmpty {
+                Text(L("Інші значення (клік — додати)")).font(.caption).foregroundStyle(.secondary)
+                FlowLayout(spacing: 5) {
+                    ForEach(r.alternatives, id: \.self) { alt in
+                        Chip(text: alt) { appendAlternative(alt) }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var recent: some View {
         VStack(alignment: .leading, spacing: 4) {
             if !store.words.isEmpty {
-                Text("Останні").font(.caption).foregroundStyle(.secondary)
+                Text(L("Останні")).font(.caption).foregroundStyle(.secondary)
                 ForEach(store.words.prefix(3)) { w in
                     HStack {
                         Text(w.text).fontWeight(.medium).lineLimit(1)
@@ -213,7 +230,7 @@ struct AddView: View {
         } catch {
             guard !Task.isCancelled, (error as? URLError)?.code != .cancelled else { return }
             result = nil
-            self.error = (error as? LocalizedError)?.errorDescription ?? "Помилка мережі"
+            self.error = (error as? LocalizedError)?.errorDescription ?? L("Помилка мережі")
         }
     }
 
@@ -248,25 +265,26 @@ struct FlowLayout: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for row in arrange(width: bounds.width, subviews: subviews) {
-            for (index, x) in row.items {
-                subviews[index].place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + row.y), proposal: .unspecified)
+            for (index, x, size) in row.items {
+                subviews[index].place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + row.y),
+                                      proposal: ProposedViewSize(size))
             }
         }
     }
 
-    private struct Row { var items: [(Int, CGFloat)] = []; var y: CGFloat = 0; var height: CGFloat = 0 }
+    private struct Row { var items: [(Int, CGFloat, CGSize)] = []; var y: CGFloat = 0; var height: CGFloat = 0 }
 
     private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
         var rows: [Row] = [Row()]
         var x: CGFloat = 0
         for (i, sv) in subviews.enumerated() {
-            let size = sv.sizeThatFits(.unspecified)
+            let size = sv.sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
             if x > 0 && x + size.width > width {
                 let prev = rows[rows.count - 1]
                 rows.append(Row(y: prev.y + prev.height + spacing))
                 x = 0
             }
-            rows[rows.count - 1].items.append((i, x))
+            rows[rows.count - 1].items.append((i, x, size))
             rows[rows.count - 1].height = max(rows[rows.count - 1].height, size.height)
             x += size.width + spacing
         }

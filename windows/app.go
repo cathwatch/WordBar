@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"os"
@@ -27,16 +28,19 @@ const (
 )
 
 type Settings struct {
-	ForeignLang   string `json:"foreignLang"`
-	NativeLang    string `json:"nativeLang"`
-	QuizMode      string `json:"quizMode"`
-	QuizDirection string `json:"quizDirection"`
-	WidgetX       *int32 `json:"widgetX,omitempty"`
-	WidgetY       *int32 `json:"widgetY,omitempty"`
-	WidgetHidden  bool   `json:"widgetHidden"`
-	HotkeyMods    uint32 `json:"hotkeyMods"`
-	HotkeyVk      uint32 `json:"hotkeyVk"`
-	HotkeyLabel   string `json:"hotkeyLabel"`
+	ForeignLang   string  `json:"foreignLang"`
+	NativeLang    string  `json:"nativeLang"`
+	QuizMode      string  `json:"quizMode"`
+	QuizDirection string  `json:"quizDirection"`
+	WidgetX       *int32  `json:"widgetX,omitempty"`
+	WidgetY       *int32  `json:"widgetY,omitempty"`
+	WidgetHidden  bool    `json:"widgetHidden"`
+	HotkeyMods    uint32  `json:"hotkeyMods"`
+	HotkeyVk      uint32  `json:"hotkeyVk"`
+	HotkeyLabel   string  `json:"hotkeyLabel"`
+	AppLang       string  `json:"appLang"`
+	Voice         string  `json:"voice"`
+	SpeechRate    float64 `json:"speechRate"`
 }
 
 type State struct {
@@ -91,13 +95,20 @@ func NewApp(dir string) (*App, error) {
 		store: store,
 		dir:   dir,
 		settings: Settings{
-			ForeignLang: "en", NativeLang: "uk", QuizMode: "cards", QuizDirection: "toNative",
+			ForeignLang: "en", NativeLang: "uk", QuizMode: "cards", QuizDirection: "toNative", SpeechRate: 0.9,
 			HotkeyMods: modControl | modShift, HotkeyVk: 'E', HotkeyLabel: "Ctrl+Shift+E",
 		},
 	}
 	if data, err := os.ReadFile(a.settingsPath()); err == nil {
 		_ = json.Unmarshal(data, &a.settings)
 	}
+	if !studyLangs[a.settings.ForeignLang] {
+		a.settings.ForeignLang = "en"
+	}
+	if !studyLangs[a.settings.NativeLang] {
+		a.settings.NativeLang = "uk"
+	}
+	setUILang(a.settings.AppLang)
 	store.OnChange = a.changed
 	return a, nil
 }
@@ -214,6 +225,7 @@ func (a *App) State() State {
 	a.mu.Lock()
 	s, exp, quick, hkErr := a.settings, a.expanded, a.quick.active, a.hotkeyErr
 	a.mu.Unlock()
+	s.AppLang = currentUILang()
 	return State{
 		Words:         a.store.Words(),
 		Due:           a.store.DueCount(),
@@ -446,8 +458,18 @@ func (a *App) SaveSettings(s Settings) {
 	a.settings.NativeLang = s.NativeLang
 	a.settings.QuizMode = s.QuizMode
 	a.settings.QuizDirection = s.QuizDirection
+	a.settings.Voice = s.Voice
+	a.settings.SpeechRate = s.SpeechRate
+	langChanged := s.AppLang != "" && s.AppLang != currentUILang()
+	if s.AppLang != "" {
+		a.settings.AppLang = s.AppLang
+		setUILang(s.AppLang)
+	}
 	a.saveSettingsLocked()
 	a.mu.Unlock()
+	if langChanged && a.tray != nil {
+		a.tray.retitle()
+	}
 	a.changed()
 }
 
@@ -472,6 +494,17 @@ func (a *App) Translate(text string) (*core.TranslationResult, error) {
 		return nil, core.ErrTranslate
 	}
 	return r, nil
+}
+
+// Speech returns MP3 audio as base64: Wails would otherwise encode []byte as a JSON number array
+func (a *App) Speech(text, lang string) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	b, err := core.GoogleSpeech(ctx, text, lang)
+	if err != nil {
+		return "", core.ErrSpeech
+	}
+	return base64.StdEncoding.EncodeToString(b), nil
 }
 
 func (a *App) Exists(text string) bool { return a.store.Find(text) != nil }

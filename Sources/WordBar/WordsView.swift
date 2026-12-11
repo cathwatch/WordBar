@@ -16,15 +16,15 @@ struct WordsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(icon: "list.bullet.rectangle", title: "Словник: \(store.words.count)",
-                          subtitle: "Вивчено \(store.words.filter(\.isLearned).count)")
+            SectionHeader(icon: "list.bullet.rectangle", title: L("Словник: %@", "\(store.words.count)"),
+                          subtitle: L("Вивчено %@", "\(store.words.filter(\.isLearned).count)"))
 
-            TextField("Пошук", text: $search)
+            TextField(L("Пошук"), text: $search)
                 .textFieldStyle(.roundedBorder)
 
             if filtered.isEmpty {
                 Spacer()
-                Text(store.words.isEmpty ? "Поки порожньо — додай перше слово" : "Нічого не знайдено")
+                Text(store.words.isEmpty ? L("Поки порожньо — додай перше слово") : L("Нічого не знайдено"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                 Spacer()
@@ -48,7 +48,7 @@ struct WordsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(w.text).font(.system(size: 13, weight: .semibold)).lineLimit(2)
                 if editing == w.id {
-                    TextField("Переклад", text: $editText)
+                    TextField(L("Переклад"), text: $editText)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit { commitEdit(w) }
                 } else {
@@ -58,11 +58,11 @@ struct WordsView: View {
             Spacer(minLength: 4)
             BoxDots(box: w.box)
             Menu {
-                Button("Озвучити") { Speaker.say(w.text, lang: w.sourceLang) }
-                Button("Редагувати переклад") { editing = w.id; editText = w.translation }
-                Button("Скинути прогрес") { store.resetProgress(w.id) }
+                Button(L("Озвучити")) { Speaker.say(w.text, lang: w.sourceLang) }
+                Button(L("Редагувати переклад")) { editing = w.id; editText = w.translation }
+                Button(L("Скинути прогрес")) { store.resetProgress(w.id) }
                 Divider()
-                Button("Видалити", role: .destructive) { store.delete(w.id) }
+                Button(L("Видалити"), role: .destructive) { store.delete(w.id) }
             } label: {
                 Image(systemName: "ellipsis.circle")
             }

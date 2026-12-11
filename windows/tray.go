@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	goruntime "runtime"
 	"sync"
 
@@ -16,6 +15,8 @@ type tray struct {
 	due       int
 	widget    bool
 	widgetBox *systray.MenuItem
+	openItem  *systray.MenuItem
+	quitItem  *systray.MenuItem
 	icons     map[bool][]byte
 }
 
@@ -27,10 +28,11 @@ func startTray(a *App) *tray {
 		systray.Run(func() {
 			systray.SetTitle(title)
 			systray.SetOnClick(func(systray.IMenu) { go a.ToggleExpanded() })
-			open := systray.AddMenuItem("Відкрити WordBar", "")
+			open := systray.AddMenuItem(tr("Відкрити WordBar"), "")
 			open.Click(func() { go a.SetExpanded(true) })
 			t.mu.Lock()
-			t.widgetBox = systray.AddMenuItemCheckbox("Віджет на робочому столі", "", true)
+			t.openItem = open
+			t.widgetBox = systray.AddMenuItemCheckbox(tr("Віджет на робочому столі"), "", true)
 			t.mu.Unlock()
 			t.widgetBox.Click(func() {
 				t.mu.Lock()
@@ -39,9 +41,11 @@ func startTray(a *App) *tray {
 				go a.SetWidgetVisible(on)
 			})
 			systray.AddSeparator()
-			systray.AddMenuItem("Вийти", "").Click(func() { go a.Quit() })
+			quit := systray.AddMenuItem(tr("Вийти"), "")
+			quit.Click(func() { go a.Quit() })
 
 			t.mu.Lock()
+			t.quitItem = quit
 			t.ready = true
 			due, widget := t.due, t.widget
 			t.due = -1
@@ -61,9 +65,9 @@ func (t *tray) update(due int, widget bool) {
 	}
 	if due != t.due {
 		systray.SetIcon(t.icons[due > 0])
-		tip := "WordBar — все повторено"
+		tip := tr("WordBar — все повторено")
 		if due > 0 {
-			tip = fmt.Sprintf("WordBar — на повторення: %d", due)
+			tip = tr("WordBar — на повторення: %d", due)
 		}
 		systray.SetTooltip(tip)
 		t.due = due
@@ -74,6 +78,18 @@ func (t *tray) update(due int, widget bool) {
 	} else {
 		t.widgetBox.Uncheck()
 	}
+}
+
+func (t *tray) retitle() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if !t.ready {
+		return
+	}
+	t.openItem.SetTitle(tr("Відкрити WordBar"))
+	t.widgetBox.SetTitle(tr("Віджет на робочому столі"))
+	t.quitItem.SetTitle(tr("Вийти"))
+	t.due = -1
 }
 
 func (t *tray) quit() {

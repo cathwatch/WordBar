@@ -6,33 +6,32 @@ struct SettingsView: View {
     @AppStorage("foreignLang") private var foreignLang = "en"
     @AppStorage("nativeLang") private var nativeLang = "uk"
     @AppStorage("quizDirection") private var direction = "toNative"
+    @AppStorage(AppLanguage.key) private var appLang = AppLanguage.systemDefault
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
     @State private var accessibilityGranted = true
     @ObservedObject private var updater = Updater.shared
 
-    private let languages: [(String, String)] = [
-        ("en", "Англійська"), ("uk", "Українська"), ("pl", "Польська"), ("de", "Німецька"),
-        ("fr", "Французька"), ("es", "Іспанська"), ("it", "Італійська"), ("ru", "Російська"),
-    ]
-
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(icon: "gearshape", title: "Налаштування")
+            SectionHeader(icon: "gearshape", title: L("Налаштування"))
 
             Form {
-                Picker("Вивчаю", selection: $foreignLang) {
-                    ForEach(languages, id: \.0) { Text($0.1).tag($0.0) }
+                Picker(L("Мова програми"), selection: $appLang) {
+                    ForEach(AppLanguage.all, id: \.code) { Text($0.name).tag($0.code) }
                 }
-                Picker("Перекладати на", selection: $nativeLang) {
-                    ForEach(languages, id: \.0) { Text($0.1).tag($0.0) }
+                Picker(L("Вивчаю"), selection: $foreignLang) {
+                    ForEach(studyLanguages, id: \.self) { Text(languageName($0)).tag($0) }
                 }
-                Picker("Напрям тесту", selection: $direction) {
-                    Text("Слово → переклад").tag("toNative")
-                    Text("Переклад → слово").tag("toForeign")
-                    Text("Змішано").tag("mixed")
+                Picker(L("Перекладати на"), selection: $nativeLang) {
+                    ForEach(studyLanguages, id: \.self) { Text(languageName($0)).tag($0) }
                 }
-                Toggle("Запускати при вході в систему", isOn: $launchAtLogin)
+                Picker(L("Напрям тесту"), selection: $direction) {
+                    Text(L("Слово → переклад")).tag("toNative")
+                    Text(L("Переклад → слово")).tag("toForeign")
+                    Text(L("Змішано")).tag("mixed")
+                }
+                Toggle(L("Запускати автоматично"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { setLaunchAtLogin($0) }
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.orange)
@@ -45,19 +44,19 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let quickAdd = AppDelegate.quickAdd {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Швидке додавання")
+                        Text(L("Швидке додавання"))
                         Spacer()
                         HotKeyRecorder(controller: quickAdd)
                     }
-                    Text("Виділи слово будь-де і натисни цю комбінацію")
+                    Text(L("Виділи слово будь-де і натисни цю комбінацію"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if !accessibilityGranted {
-                    Button("Дозволити копіювання виділеного…") {
+                    Button(L("Дозволити копіювання виділеного…")) {
                         SelectionGrabber.requestAccess()
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                     }
-                    Text("Без доступу Accessibility панель відкриється з порожнім полем.")
+                    Text(L("Без доступу Accessibility панель відкриється з порожнім полем."))
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }
@@ -66,10 +65,10 @@ struct SettingsView: View {
             Divider()
 
             HStack {
-                Button("Папка з даними") {
+                Button(L("Папка з даними")) {
                     NSWorkspace.shared.open(store.dataDirectory)
                 }
-                Text("words.json — можна бекапити чи перенести")
+                Text(L("words.json — можна бекапити чи перенести"))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -79,7 +78,7 @@ struct SettingsView: View {
                 Text("WordBar \(updater.version)" + (updater.status.isEmpty ? "" : " · \(updater.status)"))
                     .lineLimit(2)
                 Spacer()
-                Button("Перевірити оновлення") { updater.check() }
+                Button(L("Перевірити оновлення")) { updater.check() }
                     .controlSize(.small)
             }
             .font(.caption2).foregroundStyle(.tertiary)
@@ -92,7 +91,7 @@ struct SettingsView: View {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             loginError = nil
         } catch {
-            loginError = "Не вдалось: \(error.localizedDescription). Запусти апку з /Applications."
+            loginError = L("Не вдалось: %@. Запусти апку з /Applications.", error.localizedDescription)
         }
     }
 }
