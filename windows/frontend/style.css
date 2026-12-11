@@ -238,8 +238,11 @@ hr { border: none; border-top: 1px solid var(--line); margin: 0; width: 100%; }
 .boxes b { width: 100%; border-radius: 3px; background: var(--accent); display: block; }
 .boxes b.done { background: var(--green); }
 
-.form { display: grid; grid-template-columns: auto 1fr; gap: 9px 12px; align-items: center; }
-.form label.r { text-align: right; }
+.form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 9px 12px; align-items: center; }
+.form > * { min-width: 0; }
+.form label.r { text-align: right; white-space: nowrap; }
+.form select { width: 100%; text-overflow: ellipsis; }
+.settings { overflow-y: auto; margin-right: -8px; padding-right: 8px; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .check { display: flex; align-items: center; gap: 7px; }
 .kbd { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; padding: 4px 10px; min-width: 120px; }
 .kbd.rec { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); color: var(--accent); }

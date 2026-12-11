@@ -78,7 +78,7 @@ const EN = {
   "Слово → переклад": "Word → translation", "Переклад → слово": "Translation → word",
   "Голос": "Voice", "Прослухати": "Listen", "Швидкість": "Speed",
   "Повільно": "Slow", "Трохи повільніше": "A bit slower", "Звичайно": "Normal", "Швидше": "Faster",
-  "Запускати при вході в систему": "Launch at login",
+  "Запускати автоматично": "Launch at login",
   "Показувати віджет на робочому столі": "Show the desktop widget",
   "Папка з даними": "Data folder",
   "words.json — можна бекапити чи перенести з Mac": "words.json — back it up or move it from a Mac",
@@ -86,7 +86,7 @@ const EN = {
   "%s (немає для цієї мови)": "%s (not for this language)",
   "Голоси Windows — офлайн; Google — потрібен інтернет": "Windows voices work offline; Google needs the internet",
   "Системний (автоматично)": "System (automatic)",
-  "Google (онлайн, краща якість)": "Google (online, better quality)",
+  "Google (онлайн)": "Google (online)",
   "Натисни нову комбінацію з Ctrl, Alt або Win. Esc — скасувати": "Press a new shortcut with Ctrl, Alt or Win. Esc — cancel",
   "Виділи слово будь-де (браузер, PDF, месенджер) і натисни цю комбінацію": "Select a word anywhere (browser, PDF, messenger) and press this shortcut",
   "Швидке додавання": "Quick add",
@@ -234,9 +234,14 @@ function render() {
     ? { id: S.focusId, end: true }
     : active && active.id ? { id: active.id, start: active.selectionStart, end: active.selectionEnd } : null;
   S.focusId = null;
+  const scrolls = ["settings", "list"].map((c) => [c, document.querySelector(`.${c}`)?.scrollTop || 0]);
 
   document.body.className = S.st.quick ? "quick" : S.st.expanded ? "full" : "widget";
   document.getElementById("app").innerHTML = S.st.quick ? quickView() : S.st.expanded ? fullView() : widgetView();
+  for (const [c, top] of scrolls) {
+    const el = document.querySelector(`.${c}`);
+    if (el) el.scrollTop = top;
+  }
 
   if (focus) {
     const el = document.getElementById(focus.id);
@@ -741,6 +746,7 @@ function settingsView() {
   const langSelect = (id, value) => select(id, value, LANGS.map((c) => [c, t(LANG_NAME[c])]));
   return `
     ${header(I.gear, t("Налаштування"))}
+    <div class="settings">
     <div class="form">
       <label class="r">${t("Мова програми")}</label>${select("appLang", uiLang(), UI_LANGS)}
       <label class="r">${t("Вивчаю")}</label>${langSelect("foreignLang", s.foreignLang)}
@@ -759,7 +765,7 @@ function settingsView() {
           .map(([r, n]) => `<option value="${r}" ${r === (s.speechRate || 0.9) ? "selected" : ""}>${n}</option>`).join("")}
       </select>
     </div>
-    <label class="check"><input type="checkbox" data-change="login" ${S.st.launchAtLogin ? "checked" : ""}>${t("Запускати при вході в систему")}</label>
+    <label class="check"><input type="checkbox" data-change="login" ${S.st.launchAtLogin ? "checked" : ""}>${t("Запускати автоматично")}</label>
     ${S.loginError ? `<div class="tiny warn">${esc(S.loginError)}</div>` : ""}
     ${hotkeyRow()}
     <label class="check"><input type="checkbox" data-change="widget" ${s.widgetHidden ? "" : "checked"}>${t("Показувати віджет на робочому столі")}</label>
@@ -771,6 +777,7 @@ function settingsView() {
       <span>WordBar ${esc(S.st.version || "")}${S.st.updateStatus ? ` · ${esc(t(S.st.updateStatus))}` : ""}</span>
       <span class="sp"></span>
       <button class="tiny" style="padding:2px 8px" data-act="checkUpdates">${t("Перевірити оновлення")}</button>
+    </div>
     </div>`;
 }
 
@@ -781,7 +788,7 @@ function voiceSelect(value) {
     ? opt(value, t("%s (немає для цієї мови)", value)) : "";
   return `<select data-change="voice" style="flex:1;min-width:0" title="${t("Голоси Windows — офлайн; Google — потрібен інтернет")}">
     ${opt("", t("Системний (автоматично)"))}
-    ${opt("google", t("Google (онлайн, краща якість)"))}
+    ${opt("google", t("Google (онлайн)"))}
     ${voices.map((v) => opt(v.voiceURI, v.name)).join("")}${saved}
   </select>`;
 }
